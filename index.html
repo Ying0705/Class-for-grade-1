@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注音王國動物明星閃卡</title>
+    <style>
+        :root {
+            --primary-color: #ff7675;
+            --bg-color: #f8f9fa;
+        }
+        body {
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        h1 {
+            color: #2d3436;
+            margin-bottom: 5px;
+            font-size: 24px;
+        }
+        .subtitle {
+            color: #636e72;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        /* 閃卡容器 */
+        .card-container {
+            width: 320px;
+            height: 420px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border-radius: 20px;
+        }
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+        /* 正反面共有樣式 */
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 30px;
+            box-sizing: border-box;
+            border: 4px solid #fff;
+        }
+        /* 正面樣式 */
+        .card-front {
+            background: linear-gradient(135deg, #ffeaa7 0%, #ff7675 100%);
+            color: #fff;
+        }
+        /* 反面樣式 */
+        .card-back {
+            background: white;
+            color: #2d3436;
+            transform: rotateY(180deg);
+            border: 4px solid #ff7675;
+        }
+        /* 字體大小控制 */
+        .symbol {
+            font-size: 110px;
+            font-weight: bold;
+            text-align: center;
+            margin: auto;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        .animal-name {
+            font-size: 48px;
+            font-weight: bold;
+            color: #ff7675;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .hint-box {
+            background-color: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        .formula-box {
+            background-color: #fff0f0;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 15px;
+            line-height: 1.5;
+            border-left: 5px solid #ff7675;
+            margin-bottom: auto;
+        }
+        .badge {
+            align-self: flex-start;
+            background: rgba(0,0,0,0.1);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .back-badge {
+            align-self: flex-start;
+            background: #ffeaa7;
+            color: #d63031;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        /* 控制按鈕 */
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        button {
+            background-color: #2d3436;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: bold;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            background-color: #ff7675;
+        }
+        .counter {
+            font-size: 16px;
+            font-weight: bold;
+            color: #636e72;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>👑 注音王國動物明星閃卡 👑</h1>
+    <div class="subtitle">點擊卡片可以翻面，快來認識動物村民吧！</div>
+
+    <!-- 閃卡主體 -->
+    <div class="card-container" onclick="flipCard()">
+        <div class="card" id="card">
+            <!-- 正面 -->
+            <div class="card-face card-front">
+                <div class="badge" id="front-tag">聲母大軍</div>
+                <div class="symbol" id="front-symbol">ㄅ</div>
+                <div class="hint-box" id="front-hint">💡 線索：身上有一條一條的斑紋，走路時腳步發出「ㄅ、ㄅ」的聲音。</div>
+            </div>
+            <!-- 反面 -->
+            <div class="card-face card-back">
+                <div class="back-badge">✨ 答案揭曉</div>
+                <div class="animal-name" id="back-animal">斑馬</div>
+                <div class="formula-box" id="back-formula">🗣️ 點評：斑馬 ㄅ 肚子大，嘴巴閉緊再彈開！</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 控制按鈕 -->
+    <div class="controls">
+        <button onclick="prevCard(event)">⬅️ 上一張</button>
+        <span class="counter" id="counter">1 / 37</span>
+        <button onclick="nextCard(event)">下一張 ➡️</button>
+    </div>
+
+    <script>
+        // 內建 37 張卡片資料庫
+        const flashcards = [
+            // 聲母
+            { tag: "👄 嘴唇家族", q: "ㄅ", a: "斑馬", hint: "身上一條一條的斑紋，走路時腳步發出「ㄅ、ㄅ」的跺腳聲。", formula: "斑馬 ㄅ 肚子大，嘴巴閉緊再彈開！" },
+            { tag: "👄 嘴唇家族", q: "ㄆ", a: "螃蟹", hint: "手裡拿著大剪刀，最喜歡在沙灘上「ㄆ！ㄆ！」用力吐泡泡。", formula: "螃蟹 ㄆ 拿剪刀，邊走邊用力噴出氣！" },
+            { tag: "👄 嘴唇家族", q: "ㄇ", a: "貓咪", hint: "長得像牠垂下來的兩隻小耳朵，最喜歡發出「ㄇ～～」的撒嬌聲。", formula: "貓咪 ㄇ 兩隻耳，聲音麻麻從鼻腔來！" },
+            { tag: "👄 嘴唇家族", q: "ㄈ", a: "飛鼠", hint: "張開翅膀在樹林間滑翔，發音時會露出亮晶晶的暴牙。", formula: "飛鼠 ㄈ 展翅飛，上排牙齒咬下唇！" },
+            { tag: "👅 舌尖家族", q: "ㄉ", a: "鴕鳥", hint: "挺著一個圓圓的大肚子，跑起來腳步「ㄉ、ㄉ、ㄉ」超級快！", formula: "鴕鳥 ㄉ 挺大肚，舌尖輕輕彈一下！" },
+            { tag: "👅 舌尖家族", q: "ㄊ", a: "禿鷹", hint: "站在樹枝上，突然抬起腳「ㄊ！」一腳把球踢得好遠。", formula: "禿鷹 ㄊ 抬起腳，用力把氣踢出來！" },
+            { tag: "👅 舌尖家族", q: "ㄋ", a: "蝸牛 (ㄋㄧㄡˊ)", hint: "背著重重的殼爬得好慢，一邊爬一邊發出哼哼的聲音。", formula: "蝸牛 ㄋ 爬得慢，發音要用鼻子哼！" },
+            { tag: "👅 舌尖家族", q: "ㄌ", a: "驢子", hint: "長得像牠長長的尾巴，每天都很快樂地發出「ㄌ、ㄌ、ㄌ」的笑聲。", formula: "驢子 ㄌ 長尾巴，舌尖快點彈彈彈！" },
+            { tag: "🗣️ 舌根家族", q: "ㄍ", a: "鴿子", hint: "嘴巴尖尖的，最喜歡在公園散步，喉嚨會卡一下發出「ㄍ、ㄍ」聲。", formula: "鴿子 ㄍ 尖尖嘴，喉嚨後面卡一下！" },
+            { tag: "🗣️ 舌根家族", q: "ㄎ", a: "無尾熊 (ㄎㄨㄢˊ)", hint: "每天都在樹上睡覺，張大嘴巴一直打哈欠發出「ㄎ～」的吐氣聲。", formula: "無尾熊 打瞌睡（ㄎㄨㄢˊ），大口吐氣好睏喔！" },
+            { tag: "🗣️ 舌根家族", q: " \%)$.", a: "河馬", hint: "長得很帥、在河裡張大嘴巴對著水面發出「\u310d\uff5e\uff5e」的哈氣聲。", formula: "河馬 ㄏ 張大嘴，就像對著鏡子哈大氣！" },
+            { tag: "🤫 微笑家族", q: "ㄐ", a: "公雞", hint: "頭頂有亮晶晶的紅雞冠，每天早上微笑著叫大家起床。", formula: "公雞 ㄐ 微笑嘴，牙齒咬緊露出來！" },
+            { tag: "🤫 微笑家族", q: "ㄑ", a: "企鵝", hint: "肚子圓圓、尾巴尖尖的，走起路來搖搖擺擺，還會「ㄑ、ㄑ」地噴氣。", formula: "企鵝 ㄑ 尖尾巴，牙齒緊咬用力噴氣！" },
+            { tag: "🤫 微笑家族", q: "ㄒ", a: "蝦米", hint: "身體彎彎的，在水裡微笑著「ㄒ～～」一邊倒退游一邊發出嘶嘶聲。", formula: "蝦米 ㄒ 彎著腰，像小蛇發出嘶嘶聲！" },
+            { tag: "🦁 捲舌兄弟", q: "ㄓ", a: "蜘蛛", hint: "八隻腳在空中織網，講話時舌頭要捲起來，有單身超能力！", formula: "蜘蛛 ㄓ 在織網，舌頭捲起當碗公！" },
+            { tag: "🦁 捲舌兄弟", q: "ㄔ", a: "猩猩 (ㄔˊ)", hint: "長得很壯、最喜歡一邊搥胸口一邊發出像火車一樣的噴氣聲。", formula: "猩猩 ㄔ 噴大氣，舌頭捲起學火車！" },
+            { tag: "🦁 捲舌兄弟", q: "ㄕ", a: "獅子", hint: "威風凜凜的森林之王，捲起舌頭就會發出警告的吼聲：「ㄕ～～」。", formula: "獅子 ㄕ 大聲吼，舌頭捲好不放下來！" },
+            { tag: "🦁 捲舌兄弟", q: "ㄖ", a: "乳牛 (ㄖˋ)", hint: "躺在草地上曬日頭，全身軟綿綿，發音時喉嚨會麻麻的。", formula: "乳牛 ㄖ 曬日頭，舌頭捲起喉嚨麻！" },
+            { tag: "🐍 平舌姐妹", q: "ㄗ", a: "蚱蜢", hint: "身體扁扁平平，舌頭絕對不捲，在草叢裡發出「ㄗ、ㄗ」的跳躍聲。", formula: "蚱蜢 ㄗ 身體扁，舌頭平平咬牙齒！" },
+            { tag: "🐍 平舌姐妹", q: "ㄘ", a: "刺蝟", hint: "全身內建尖尖的防護罩，生氣時會用力平平地吐氣「ㄘ！」地刺人。", formula: "刺蝟 ㄘ 全身刺，舌頭平平用力噴氣！" },
+            { tag: "🐍 平舌姐妹", q: "ㄙ", a: "蠶寶寶", hint: "長得像一條小線段在吐絲結繭，發出長長的「ㄙ～～」聲。", formula: "蠶寶寶 ㄙ 吐細絲，舌頭平平像數字四！" },
+            
+            // 介音
+            { tag: "🧙‍♂️ 魔法介音", q: "ㄧ", a: "鰻魚", hint: "身體長長一條線，躺在水裡很舒服地發出「ㄧ～～」的長音。", formula: "鰻魚 ㄧ 一條線，躺平唱歌最快樂！" },
+            { tag: "🧙‍♂️ 魔法介音", q: "ㄨ", a: "烏鴉", hint: "嘴巴總是噘得圓圓的像章魚嘴，大聲在樹上叫著：「ㄨ—— ㄨ—— 」。", formula: "烏鴉 ㄨ 圓圓嘴，碰到ㄅㄆㄇㄈ記得躲貓貓！" },
+            { tag: "🧙‍♂️ 魔法介音", q: "ㄩ", a: "金魚", hint: "住在圓圓的魚缸裡，眼睛張得大大的，在水裡不停發出「ㄩ～～」的吐泡泡聲。", formula: "金魚 ㄩ 吐泡泡，小圓圈嘴巴絕不變形！" },
+            
+            // 韻母
+            { tag: "👑 唱歌天王", q: "ㄚ", a: "大鴨子", hint: "搖屁股走路的小大王，看醫生檢查喉嚨時嘴巴張到最大：「ㄚ——！」。", formula: "鴨子 ㄚ 張大嘴，啊啊大叫最響亮！" },
+            { tag: "👑 唱歌天王", q: "ㄛ", a: "章魚", hint: "八隻觸手圓圓的，看到寶箱會發出驚訝的「ㄛ——！」圓嘴巴聲。", formula: "章魚 ㄛ 嚇一跳，嘴巴縮成圓圈圈！" },
+            { tag: "👑 唱歌天王", q: "ㄜ", a: "大白鵝", hint: "脖子扭了一下的大白鵝，走起路來嘴巴扁扁地發出呆呆的「ㄜ——」。", formula: "白鵝 ㄜ 脖子扭，嘴巴扁扁不變圓！" },
+            { tag: "👑 唱歌天王", q: "ㄝ", a: "蝙蝠 (ㄧㄝ\u02cb)", hint: "倒掛在天花板上，最喜歡在黑夜（ㄧㄝˋ）裡張大嘴巴大笑：「ㄝ——！」。", formula: "蝙蝠 黑夜飛，不戴帽子大聲笑！" },
+            { tag: "👑 唱歌天王", q: "ㄟ", a: "黑熊 (ㄏㄟ)", hint: "極地裡的大明星，因為怕曬太陽所以戴著遮陽帽發出「ㄟ——」的聲音。", formula: "黑熊 戴帽子，嘴巴扁扁打招呼！" },
+            { tag: "👑 唱歌天王", q: "ㄠ", a: "貓頭鷹", hint: "晚上眼睛睜得大大的，嘴巴要由大變小發出「ㄠ——」的神秘叫聲。", formula: "貓頭鷹 ㄠ 喵喵叫，嘴巴由大變小縮起來！" },
+            { tag: "👑 唱歌天王", q: "ㄡ", a: "海鷗", hint: "戴著海鷗帽子在海上飛，最後屁股坐上圓凳子，嘴巴噘得圓圓的。", formula: "海鷗 ㄡ 坐圓凳，嘴巴最後變圓圈！" },
+            { tag: "👑 唱歌天王", q: "ㄢ", a: "安康魚", hint: "頭上自帶小燈泡。發音結束時，舌尖要像強力膠一樣啪地黏在上排牙齒上！", formula: "安康魚 ㄢ 安全燈，舌尖啪一聲黏牙齒！" },
+            { tag: "👑 唱歌天王", q: "ㄣ", a: "電鰻", hint: "全身自帶閃電紋路，發電時會發出哼聲，舌頭一樣要黏住牙齒頂部！", formula: "電鰻 帶閃電，舌頭黏住來發電！" },
+            { tag: "👑 唱歌天王", q: "ㄤ", a: "紅鶴 (ㄤ\u02ca)", hint: "昂首跨大步。發音時嘴巴要張得像大山洞一樣發出回音，舌頭往後縮！", formula: "紅鶴 昂首跨大步，大山洞嘴巴有回音！" },
+            { tag: "👑 唱歌天王", q: "ㄥ", a: "老鷹", hint: "有著尖尖的爪子，在空中盤旋時，喉嚨和鼻子會發出哼鳴的「ㄥ——」聲。", formula: "老鷹 ㄥ 尖爪子，鼻子哼哼閉上門！" },
+            { tag: "👑 唱歌天王", q: "ㄦ", a: "小猴子", hint: "尾巴捲捲的，是全村最調皮的動物，最喜歡捲起舌頭學人講話。", formula: "猴子 ㄦ 捲尾巴，舌頭捲起摸耳朵！" }
+        ];
+
+        // 修正第11張 ㄏ 的手誤代碼
+        flashcards[10].q = "ㄏ";
+
+        let currentIndex = 0;
+        const cardElement = document.getElementById('card');
+
+        function updateCard() {
+            // 先翻回正面再換內容
+            cardElement.classList.remove('flipped');
+            
+            setTimeout(() => {
+                const data = flashcards[currentIndex];
+                document.getElementById('front-tag').innerText = data.tag;
+                document.getElementById('front-symbol').innerText = data.q;
+                document.getElementById('front-hint').innerText = "💡 線索：" + data.hint;
+                
+                document.getElementById('back-animal').innerText = data.a;
+                document.getElementById('back-formula').innerText = data.formula;
+                
+                document.getElementById('counter').innerText = `${currentIndex + 1} / ${flashcards.length}`;
+            }, 150); // 微調時間讓換字在翻轉回正面時發生
+        }
+
+        function flipCard() {
+            cardElement.classList.toggle('flipped');
+        }
+
+        function nextCard(event) {
+            event.stopPropagation(); // 防止觸發翻轉
+            currentIndex = (currentIndex + 1) % flashcards.length;
+            updateCard();
+        }
+
+        function prevCard(event) {
+            event.stopPropagation(); // 防止觸發翻轉
+            currentIndex = (currentIndex - 1 + flashcards.length) % flashcards.length;
+            updateCard();
+        }
+
+        // 初始化第一張
+        updateCard();
+    </script>
+</body>
+</html>
